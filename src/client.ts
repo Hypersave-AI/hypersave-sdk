@@ -150,7 +150,12 @@ export class HypersaveClient {
     if (this.namespace !== undefined && !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/.test(this.namespace)) {
       throw new ValidationError('Invalid memory namespace');
     }
-    this.maxRetries = config.maxRetries ?? DEFAULT_MAX_RETRIES;
+    const attempts = config.maxRetries ?? DEFAULT_MAX_RETRIES;
+    if (!Number.isSafeInteger(attempts) || attempts < 0) {
+      throw new ValidationError('maxRetries must be a non-negative integer');
+    }
+    // Preserve the 1.x attempt budget for positive values. Zero disables retries.
+    this.maxRetries = Math.max(1, attempts);
     this.retryDelay = config.retryDelay ?? DEFAULT_RETRY_DELAY;
   }
 
