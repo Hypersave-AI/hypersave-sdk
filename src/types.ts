@@ -52,7 +52,7 @@ export interface HypersaveConfig {
   userId?: string;
   /** Isolated memory namespace within your account (for an app user or workspace). */
   namespace?: string;
-  /** Maximum number of retry attempts for transient errors (default: 3) */
+  /** Total attempt budget (default 3). Zero or one sends a single request. */
   maxRetries?: number;
   /** Base delay in milliseconds for exponential backoff (default: 1000) */
   retryDelay?: number;

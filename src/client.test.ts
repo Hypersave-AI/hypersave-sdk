@@ -356,6 +356,28 @@ test('multi-namespace reads, on-behalf-of identity and source-identified records
   }
 });
 
+test('maxRetries zero still sends one request and returns the server error', async () => {
+  const savedFetch = globalThis.fetch;
+  let count = 0;
+  try {
+    globalThis.fetch = async () => {
+      count++;
+      return Response.json({ error: 'unavailable' }, { status: 503 });
+    };
+    const client = new HypersaveClient({ apiKey: 'synthetic-sdk-key', maxRetries: 0 });
+    let status: number | undefined;
+    try {
+      await client.search('synthetic');
+    } catch (error) {
+      if (error instanceof HypersaveError) status = error.statusCode;
+    }
+    assertEqual(count, 1);
+    assertEqual(status, 503);
+  } finally {
+    globalThis.fetch = savedFetch;
+  }
+});
+
 async function runTests(): Promise<void> {
   // Execute sequentially because request tests replace globalThis.fetch.
   for (const testCase of testCases) {
